@@ -1,0 +1,8 @@
+# Google Generative AI API Key
+# Get your API key from: https://makersuite.google.com/app/apikey
+GOOGLE_API_KEY=AIzaSyAcNeUVpO49trPz6cGzbWuGkVeNTqr7S6w
+
+# Optional: Customize these settings
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+TOP_K_RESULTS=5 
