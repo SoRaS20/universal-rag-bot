@@ -25,8 +25,8 @@ A comprehensive Retrieval-Augmented Generation (RAG) API that can answer questio
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd brick-line
+   git clone git@github.com:SoRaS20/universal-rag-bot.git
+   cd universal-rag-bot
    ```
 
 2. **Install dependencies**
@@ -38,6 +38,12 @@ A comprehensive Retrieval-Augmented Generation (RAG) API that can answer questio
    ```bash
    cp env_example.txt .env
    # Edit .env and add your Google API key
+   # Make sure the key is a placeholder in env_example.txt; do NOT commit real keys
+   ```
+
+4. (Windows optional) Use the installation helper if PyMuPDF gives issues
+   ```bash
+   python install.py
    ```
 
 4. **Install Tesseract OCR** (for image processing)
@@ -64,6 +70,9 @@ A comprehensive Retrieval-Augmented Generation (RAG) API that can answer questio
 
 ```bash
 # Local installation
+python start.py  # interactive: choose API, Streamlit, or both
+
+# Or directly run API
 python main.py
 
 # Or with uvicorn
@@ -104,6 +113,27 @@ file: [document file]
 ```
 
 #### 2. Query Documents
+
+Current API expects form data (compatible with the Streamlit app):
+
+```http
+POST /query
+Content-Type: application/x-www-form-urlencoded (or multipart/form-data)
+
+question=What does the invoice say about payment terms?&file_id=<optional>&image_base64=<optional>
+```
+
+Curl example (form):
+
+```bash
+curl -X POST "http://localhost:8000/query" \
+  -F "question=What does the invoice say about payment terms?" \
+  -F "file_id=<optional_specific_file_id>" \
+  -F "image_base64=<optional_base64_image>"
+```
+
+Alternative JSON contract (if you enable the JSON-based route in `main.py`):
+
 ```http
 POST /query
 Content-Type: application/json
@@ -152,8 +182,7 @@ curl -X POST "http://localhost:8000/upload" \
 
 # Query the document
 curl -X POST "http://localhost:8000/query" \
-  -H "Content-Type: application/json" \
-  -d '{"question": "What are the main points in the document?"}'
+  -F "question=What are the main points in the document?"
 ```
 
 ### 2. Analyze an Image
@@ -164,11 +193,8 @@ curl -X POST "http://localhost:8000/upload" \
 
 # Query with image analysis
 curl -X POST "http://localhost:8000/query" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "question": "What text is visible in this image?",
-    "image_base64": "base64_encoded_image_data"
-  }'
+  -F "question=What text is visible in this image?" \
+  -F "image_base64=$(base64 -w0 image.jpg)"
 ```
 
 ## 🏗️ Architecture
@@ -196,6 +222,10 @@ curl -X POST "http://localhost:8000/query" \
 - `CHUNK_OVERLAP`: Overlap between chunks (default: 200)
 - `TOP_K_RESULTS`: Number of search results (default: 5)
 
+Notes:
+- Keep `.env` local and private. Do not commit real keys. `env_example.txt` should only contain placeholders.
+- Vector store persists under `./chroma_db` (ignored by git).
+
 ### Supported File Types
 
 | Format | Extensions | Processing Method |
@@ -217,6 +247,8 @@ docker-compose up --build
 # Access the API at http://localhost:8000
 # Access the web interface at http://localhost:8501
 ```
+
+The API container includes Tesseract OCR preinstalled. For local (non-Docker) runs, install Tesseract separately as described above.
 
 ### Individual Services
 ```bash
@@ -307,6 +339,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 4. **Docker build failures**
    - Check Docker version
    - Clear Docker cache: `docker system prune`
+
+5. **Query route mismatch (tests vs API)**
+   - The active `/query` route expects form data. If using `test_api.py` (which sends JSON), either update the test to send form data or enable the JSON route in `main.py` (see commented section).
 
 ### Getting Help
 
